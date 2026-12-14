@@ -1,0 +1,49 @@
+/* Layout and typography for the public header and the editorial homepage. */
+[data-testid="stHeader"] { display: none; }
+[data-testid="stMainBlockContainer"] {
+  max-width: 1280px;
+  padding-top: 1.5rem;
+}
+.st-key-site_header {
+  border-bottom: 1px solid #ddd5c6;
+  padding-bottom: .65rem;
+  margin-bottom: 1rem;
+}
+.st-key-site_brand a p {
+  font: 600 1.35rem Georgia, serif;
+}
+.st-key-site_links a {
+  color: #373728;
+  text-decoration: none;
+}
+.st-key-site_links a:hover, .st-key-site_links a:focus-visible {
+  text-decoration: underline;
+}
+.st-key-home_hero h1 {
+  font-size: clamp(2.8rem, 4.6vw, 4.55rem);
+  letter-spacing: -.045em;
+  line-height: .99;
+  text-wrap: balance;
+}
+.st-key-home_hero p { font-size: 1.14rem; }
+.st-key-home_hero img { border-radius: 5px; }
+.st-key-home_process, .st-key-project_overview {
+  border-top: 1px solid #ddd5c6;
+  margin-top: 1rem;
+  padding-block: 1.2rem .7rem;
+}
+.st-key-home_process h3 {
+  font: 600 1.08rem system-ui, sans-serif;
+}
+@media (max-width: 800px) {
+  .st-key-home_hero [data-testid="stHorizontalBlock"],
+  .st-key-workspace_columns [data-testid="stHorizontalBlock"] {
+    flex-wrap: wrap;
+  }
+  .st-key-home_hero [data-testid="stColumn"],
+  .st-key-workspace_columns [data-testid="stColumn"] {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+  [data-testid="stMainBlockContainer"] { padding-top: 1rem; }
+}

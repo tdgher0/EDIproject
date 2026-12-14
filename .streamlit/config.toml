@@ -1,0 +1,16 @@
+# Cream surfaces, dark ink and olive actions.
+[theme]
+base = "light"
+primaryColor = "#4A5135"
+backgroundColor = "#F8F4EA"
+secondaryBackgroundColor = "#FFFCF6"
+textColor = "#292820"
+borderColor = "#DDD5C6"
+showWidgetBorder = true
+baseRadius = "medium"
+font = "sans serif"
+headingFont = "serif"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+
+[server]
+maxUploadSize = 15

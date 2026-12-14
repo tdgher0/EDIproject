@@ -80,8 +80,7 @@ src/
 ├── measurement/
 ├── pipeline/
 ├── processing/
-├── segmentation/
-└── visualization/
+└── segmentation/
 ```
 
 Each module has a specific responsibility.
@@ -108,7 +107,7 @@ The application allows the user to:
 - View labour cost.
 - View total estimated cost.
 
-The application calls the central pipeline rather than implementing the individual computer-vision algorithms itself.
+The application calls the central pipeline rather than implementing the individual computer-vision algorithms itself. Its upload preview, form controls, submission handler, and results views live in separate modules under `src/app/`. The download includes the estimate's itemized costs and quantities.
 
 ## 4. Pipeline Layer
 
@@ -210,21 +209,7 @@ The opening model includes augmentation during training.
 src/processing/
 ```
 
-This layer contains image-processing operations used by the project.
-
-Important modules include:
-
-```text
-preprocessing.py
-morphology.py
-inpainting.py
-```
-
-Preprocessing prepares image data for model inference.
-
-Morphological processing provides mask-processing operations.
-
-Inpainting functionality exists for object-removal experiments and is not a required step in the primary production pipeline.
+`inpainting.py` contains OpenCV inpainting used in object-removal experiments.
 
 ## 7. Depth Layer
 
@@ -444,30 +429,9 @@ configs/estimation_config.yaml
 
 The current values are illustrative assumptions and can be replaced with project-specific values.
 
-## 13. Visualization Layer
+## 13. Measurement Evidence
 
-### Location
-
-```text
-src/visualization/
-```
-
-Important modules include:
-
-```text
-dashboard_data.py
-depth.py
-masks.py
-```
-
-The visualization layer supports inspection of:
-
-- Segmentation masks
-- Depth maps
-- Intermediate pipeline outputs
-- Data used by the application dashboard
-
-This allows the individual processing stages to be inspected instead of displaying only the final numerical result.
+`src/app/results/measurement_evidence.py` displays the wall mask, openings, paintable area and the relative and metric depth maps. The evidence opens on demand. `src/depth/depth_export.py` writes depth previews and raw arrays for offline analysis.
 
 ## 14. Model Configuration
 

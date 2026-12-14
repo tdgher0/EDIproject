@@ -1,132 +1,42 @@
+"""Reject invalid pipeline inputs before model inference."""
 import numpy as np
 import pytest
 
 from src.pipeline.pipeline import run_pipeline
 
-
-def make_placeholder_image(tmp_path):
-    image = tmp_path / "image.jpg"
-    image.write_bytes(b"placeholder")
-    return image
+CAMERA = (1059, 529.5, 529.5, 365, 265)
 
 
-def test_pipeline_rejects_missing_image():
+@pytest.fixture
+def image(tmp_path):
+    path = tmp_path / "image.jpg"
+    path.write_bytes(b"placeholder")
+    return path
+
+
+def test_pipeline_rejects_missing_image(tmp_path):
     with pytest.raises(FileNotFoundError):
-        run_pipeline(
-            "does_not_exist.jpg",
-            1059,
-            529.5,
-            529.5,
-            365,
-            265,
-        )
+        run_pipeline(tmp_path / "missing.jpg", *CAMERA)
 
 
-@pytest.mark.parametrize(
-    "parameter_index",
-    [1, 2, 3, 4, 5],
-)
-def test_pipeline_rejects_non_numeric_inputs(parameter_index, tmp_path):
-    image = make_placeholder_image(tmp_path)
-
-    values = [
-        image,
-        1059,
-        529.5,
-        529.5,
-        365,
-        265,
-    ]
-
-    values[parameter_index] = "invalid"
-
-    with pytest.raises(TypeError):
-        run_pipeline(*values)
+@pytest.mark.parametrize("index", range(5))
+@pytest.mark.parametrize("bad_value, error", [("invalid", TypeError), (np.nan, ValueError)])
+def test_pipeline_rejects_invalid_numbers(image, index, bad_value, error):
+    values = list(CAMERA)
+    values[index] = bad_value
+    with pytest.raises(error):
+        run_pipeline(image, *values)
 
 
-@pytest.mark.parametrize(
-    "parameter_index",
-    [1, 2, 3, 4, 5],
-)
-def test_pipeline_rejects_non_finite_inputs(parameter_index, tmp_path):
-    image = make_placeholder_image(tmp_path)
-
-    values = [
-        image,
-        1059,
-        529.5,
-        529.5,
-        365,
-        265,
-    ]
-
-    values[parameter_index] = np.nan
-
+@pytest.mark.parametrize("index", range(3))
+@pytest.mark.parametrize("bad_value", [0, -1])
+def test_pipeline_rejects_nonpositive_scale_or_focal_length(image, index, bad_value):
+    values = list(CAMERA)
+    values[index] = bad_value
     with pytest.raises(ValueError):
-        run_pipeline(*values)
+        run_pipeline(image, *values)
 
 
-def test_pipeline_rejects_zero_calibration_factor(tmp_path):
-    image = make_placeholder_image(tmp_path)
-
+def test_pipeline_rejects_negative_depth_jump(image):
     with pytest.raises(ValueError):
-        run_pipeline(
-            image,
-            0,
-            529.5,
-            529.5,
-            365,
-            265,
-        )
-
-
-def test_pipeline_rejects_negative_calibration_factor(tmp_path):
-    image = make_placeholder_image(tmp_path)
-
-    with pytest.raises(ValueError):
-        run_pipeline(
-            image,
-            -1,
-            529.5,
-            529.5,
-            365,
-            265,
-        )
-
-
-@pytest.mark.parametrize(
-    "fx,fy",
-    [
-        (0, 529.5),
-        (-1, 529.5),
-        (529.5, 0),
-        (529.5, -1),
-    ],
-)
-def test_pipeline_rejects_non_positive_focal_lengths(tmp_path, fx, fy):
-    image = make_placeholder_image(tmp_path)
-
-    with pytest.raises(ValueError):
-        run_pipeline(
-            image,
-            1059,
-            fx,
-            fy,
-            365,
-            265,
-        )
-
-
-def test_pipeline_rejects_negative_depth_jump(tmp_path):
-    image = make_placeholder_image(tmp_path)
-
-    with pytest.raises(ValueError):
-        run_pipeline(
-            image,
-            1059,
-            529.5,
-            529.5,
-            365,
-            265,
-            max_depth_jump=-0.1,
-        )
+        run_pipeline(image, *CAMERA, max_depth_jump=-0.1)

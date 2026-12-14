@@ -1,74 +1,36 @@
+"""Create deterministic 90/10 SUN RGB-D training and validation splits."""
 from pathlib import Path
-import random
-import shutil
+from random import Random
+from shutil import copy2
 
-
-SOURCE_DIR = Path("data/processed/sunrgbd/train")
-
-TRAIN_DIR = Path("data/processed/sunrgbd/train_split")
-VAL_DIR = Path("data/processed/sunrgbd/val")
-
-
+ROOT = Path("data/processed/sunrgbd")
+SOURCE_DIR = ROOT / "train"
+TRAIN_DIR = ROOT / "train_split"
+VAL_DIR = ROOT / "val"
 TRAIN_RATIO = 0.90
 SEED = 42
 
 
+def copy_pairs(images, output):
+    destination_images, destination_masks = output / "images", output / "masks"
+    destination_images.mkdir(parents=True, exist_ok=True)
+    destination_masks.mkdir(parents=True, exist_ok=True)
+    for image in images:
+        mask = f"{image.stem}.png"
+        copy2(image, destination_images / image.name)
+        copy2(SOURCE_DIR / "masks" / mask, destination_masks / mask)
+
+
 def main():
-    source_images = SOURCE_DIR / "images"
-    source_masks = SOURCE_DIR / "masks"
-
-    train_images = TRAIN_DIR / "images"
-    train_masks = TRAIN_DIR / "masks"
-
-    val_images = VAL_DIR / "images"
-    val_masks = VAL_DIR / "masks"
-
-    train_images.mkdir(parents=True, exist_ok=True)
-    train_masks.mkdir(parents=True, exist_ok=True)
-    val_images.mkdir(parents=True, exist_ok=True)
-    val_masks.mkdir(parents=True, exist_ok=True)
-
-    images = sorted(source_images.glob("*.jpg"))
-
+    images = sorted((SOURCE_DIR / "images").glob("*.jpg"))
     if not images:
         print("No training images found.")
         return
-
-    random.seed(SEED)
-    random.shuffle(images)
-
-    train_count = int(len(images) * TRAIN_RATIO)
-
-    train_files = images[:train_count]
-    val_files = images[train_count:]
-
-    print(f"Total images: {len(images)}")
-    print(f"Training images: {len(train_files)}")
-    print(f"Validation images: {len(val_files)}")
-
-    print("\nCreating training split...")
-
-    for image_path in train_files:
-        mask_path = source_masks / f"{image_path.stem}.png"
-
-        shutil.copy2(image_path, train_images / image_path.name)
-        shutil.copy2(mask_path, train_masks / mask_path.name)
-
-    print("Training split complete.")
-
-    print("\nCreating validation split...")
-
-    for image_path in val_files:
-        mask_path = source_masks / f"{image_path.stem}.png"
-
-        shutil.copy2(image_path, val_images / image_path.name)
-        shutil.copy2(mask_path, val_masks / mask_path.name)
-
-    print("Validation split complete.")
-
-    print("\nDone.")
-    print(f"Training:   {TRAIN_DIR}")
-    print(f"Validation: {VAL_DIR}")
+    Random(SEED).shuffle(images)
+    boundary = int(len(images) * TRAIN_RATIO)
+    for output, split in ((TRAIN_DIR, images[:boundary]), (VAL_DIR, images[boundary:])):
+        copy_pairs(split, output)
+        print(f"Copied {len(split)} image-mask pairs to {output}")
 
 
 if __name__ == "__main__":

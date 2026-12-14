@@ -7,6 +7,10 @@ The system uses semantic segmentation to identify walls and openings such as doo
 
 The project is implemented in Python and includes a Streamlit-based application for interactive estimation.
 
+## Live demo
+
+The public demo is pending deployment on Streamlit Community Cloud. To try it locally, see [Windows virtual environment](#windows-virtual-environment).
+
 ---
 
 ## 1. Project Objectives
@@ -452,6 +456,21 @@ http://localhost:8501
 
 ---
 
+The homepage explains the project and shows an example wall mask. Select **Open workspace** to upload a photo and see the paintable area, paint quantity and total cost together. Open **Materials and rates** to enter your own assumptions, and **Measurement evidence** to inspect the masks and depth maps. The itemized estimate is available as a CSV download.
+
+[Codebase review and remaining gaps](docs/codebase-review.md)
+
+### Windows virtual environment
+
+From the repository root:
+
+```powershell
+.\scripts\setup_venv.ps1
+.\scripts\start_estimator.ps1
+```
+
+Setup uses CPython 3.14.6 and puts application, test and research dependencies in `venv/`. The launcher also stores the PyTorch Hub model cache under `venv/model-cache/`.
+
 ## 13. Testing
 
 The project contains automated tests for:
@@ -510,6 +529,7 @@ EDIproject/
 │
 ├── src/
 │   ├── app/
+│   │   └── results/
 │   ├── calibration/
 │   ├── depth/
 │   ├── detection/
@@ -517,8 +537,7 @@ EDIproject/
 │   ├── measurement/
 │   ├── pipeline/
 │   ├── processing/
-│   ├── segmentation/
-│   └── visualization/
+│   └── segmentation/
 │
 ├── tests/
 │

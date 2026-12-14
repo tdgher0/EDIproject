@@ -45,3 +45,6 @@ SUNRGBDtoolbox.zip
 
 # Generated project outputs
 outputs/
+
+# Project-local CPython base runtime
+.python-runtime/

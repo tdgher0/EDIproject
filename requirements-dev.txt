@@ -1,0 +1,7 @@
+# Tests and local research scripts share the application's virtual environment.
+-r requirements.txt
+pytest==9.1.1
+scipy==1.18.1
+pandas==3.0.5
+matplotlib==3.11.1
+datasets==5.0.1
