@@ -1,23 +1,31 @@
 """Load MiDaS Small and predict relative depth at the input resolution."""
 from functools import lru_cache
+from threading import Lock
 
 import numpy as np
 import torch
 
 from .depth_export import save_depth_visualization, save_raw_depth
 
+from .midas_model import build_midas
+
 __all__ = ["load_midas", "predict_depth", "save_depth_visualization", "save_raw_depth"]
 
 
-@lru_cache(maxsize=1)
+_LOAD_LOCK = Lock()
+
+
 def load_midas():
     """Load MiDaS Small and its preprocessing transform once per process."""
-    model = torch.hub.load("intel-isl/MiDaS", "MiDaS_small", trust_repo=True)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = model.to(device).eval()
-    transforms = torch.hub.load("intel-isl/MiDaS", "transforms", trust_repo=True)
-    return model, transforms.small_transform, device
+    with _LOAD_LOCK:
+        return _load_midas()
 
+
+@lru_cache(maxsize=1)
+def _load_midas():
+    model, transform = build_midas()
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    return model.to(device).eval(), transform, device
 
 @torch.no_grad()
 def predict_depth(image: np.ndarray, model, transform, device: torch.device) -> np.ndarray:
