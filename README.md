@@ -9,7 +9,7 @@ The project is implemented in Python and includes a Streamlit-based application 
 
 ## Live demo
 
-The public demo is pending deployment on Streamlit Community Cloud. To try it locally, see [Windows virtual environment](#windows-virtual-environment).
+[Open the Wall Paint Estimator on Streamlit Community Cloud](https://edi-wall-paint-estimator.streamlit.app/). Choose **Open workspace** to upload a room photo and calculate an estimate.
 
 ---
 
